@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz des 18 ans de Doryan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#0d1226;--card:#171f3d;--ink:#f5f6ff;--mut:#9ba6d0;--gold:#ffc83d;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2a3770 0,var(--bg) 60%);color:var(--ink);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1,h2,.q,.big{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;letter-spacing:0}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:1rem;margin-bottom:12px}
+.top b{color:var(--gold)}
+.card{background:var(--card);border:3px solid var(--gold);border-radius:18px;padding:28px 24px;min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:20px;text-align:center}
+.q{font-size:clamp(1.5rem,4.2vw,2.9rem);line-height:1.25}
+.a{font-size:clamp(1.3rem,3.2vw,2.2rem);color:var(--gold);font-weight:700}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:#2b3668;color:var(--ink)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.bz{font-weight:600;font-size:1.2rem;padding:16px 22px;min-width:140px}.bz small{display:block;font-size:.8rem;font-weight:700;opacity:.9;margin-top:2px}.bz.off{opacity:.6}.bz.out{opacity:.25}.bz.on{outline:4px solid #fff}
+.main{background:var(--gold);color:#1a1630;font-weight:700;font-size:1.1rem}
+.good{background:#2e9e5b}.bad{background:#c8443d}
+.banner{text-align:center;font-size:1.4rem;padding:14px;border-radius:14px;margin:14px 0}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.tm{background:var(--c);color:var(--t);border-radius:14px;padding:10px;text-align:center}
+.tm b{font-weight:600;font-size:1.1rem}
+.sc{display:block;font-size:2.4rem;font-weight:800;line-height:1.1}
+.tm button{padding:2px 12px;margin:2px;background:rgba(0,0,0,.25);color:inherit;font-size:1.1rem}
+.center{text-align:center;padding:36px 0}
+.big{font-size:clamp(2rem,7vw,4.4rem);color:var(--gold);margin:8px 0}
+.pick button{font-size:1.3rem;min-width:56px}
+.pick .on{background:var(--gold);color:#1a1630}
+.rank{font-size:1.6rem;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.opt{padding:16px 18px;border-radius:14px;font-size:clamp(1.1rem,2.6vw,1.7rem);font-weight:700;display:flex;gap:12px;align-items:center}.opt b{font-weight:700;font-size:1.3em;min-width:1.4em}.o0{background:#c8443d}.o1{background:#2a6fd6}.o2{background:#d9a21b;color:#1a1630}.o3{background:#2e9e5b}.win{outline:5px solid #fff;transform:scale(1.02)}.lose{opacity:.3}@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.dash{display:flex;align-items:center;gap:6px;margin-top:6px;text-align:left}.dash span{font-weight:700}.pm{margin-top:8px}.dash input{flex:1;min-width:0;border-radius:8px;border:0;padding:6px 8px;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.nm{display:block;font-size:.85rem;opacity:.9;margin:2px 0 4px}
+@media (prefers-reduced-motion:no-preference){.banner{animation:pop .25s}@keyframes pop{from{transform:scale(.9)}}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ===== DONNÉES : modifie librement les équipes et les questions =====
+   Chaque question = [texte, réponse, points (facultatif)]. Les questions marquées ✏️ sont à personnaliser. */
+const TEAMS=[
+ {n:'Feu',c:'#e5392f',t:'#fff'},{n:'Foudre',c:'#1f7ae0',t:'#fff'},
+ {n:'Terre',c:'#3b4552',t:'#fff'},{n:'Glace',c:'#dff1ff',t:'#10233a'},
+ {n:'Eau',c:'#0aa5c2',t:'#fff'},{n:'Énergie',c:'#3fa34d',t:'#fff'}];
+const ROUNDS=[
+ {t:'Blind test',i:'🎵',q:[
+  ['✏️ Lance un extrait de Soprano : quel est le titre ?','À choisir avant la soirée'],
+  ['De quel groupe marseillais Soprano a-t-il fait partie ?','Psy 4 de la Rime',1,['IAM','Fonky Family','Massilia Sound System']],
+  ['✏️ Lance un tube des années 2010 : titre et artiste ?','À choisir avant la soirée']]},
+ {t:'Cinéma',i:'🎬',q:[
+  ['Qui joue François Pignon dans « Le Dîner de cons » ?','Jacques Villeret',1,['Thierry Lhermitte','Christian Clavier','Michel Blanc']],
+  ['Quel acteur joue « le Claude » dans « La Soupe aux choux » ?','Louis de Funès',1,['Bourvil','Jean Carmet','Coluche']],
+  ['Jackie Chan est originaire de quelle ville ?','Hong Kong',1,['Pékin','Shanghai','Taipei']]]},
+ {t:'Séries',i:'📺',q:[
+  ['Quel yo-kai est un chat roux dans Yo-kai Watch ?','Jibanyan',1,['Whisper','Komasan','Usapyon']],
+  ['Comment s’appelle le yo-kai majordome qui accompagne Nathan ?','Whisper',1,['Jibanyan','Komasan','Noko']],
+  ['✏️ Question famille sur une série que Doryan regardait petit','À écrire']]},
+ {t:'Jeux vidéo',i:'🎮',q:[
+  ['Sur quelle console Nintendo sont sortis les premiers jeux Yo-kai Watch ?','La 3DS',1,['La Switch','La Wii U','La Game Boy Advance']],
+  ['Quel objet permet de voir les yo-kai ?','La montre Yo-kai',1,['Un médaillon','Un parapluie','Un chapeau magique']],
+  ['✏️ Quel est le yo-kai préféré de Doryan ?','À demander à Doryan']]},
+ {t:'Taekwonkido',i:'🥋',q:[
+  ['Que signifie « dojang » ?','La salle d’entraînement',1,['La ceinture','Le maître','Le tatami']],
+  ['Dans « taekwondo », que veut dire « do » ?','La voie',1,['Le pied','Le poing','Le combat']],
+  ['Défi du prof : un joueur par équipe enchaîne 5 coups de pied dans la cible','Le prof désigne la meilleure équipe',3,null]]},
+ {t:'People & années 2010',i:'⭐',q:[
+  ['Qui chante « Papaoutai » ?','Stromae',1,['Soprano','Orelsan','Maître Gims']],
+  ['Qui chante « Dernière danse » ?','Indila',1,['Louane','Zaz','Shy’m']],
+  ['✏️ Question famille : à toi d’écrire !','—']]},
+ {t:'Histoire & culture',i:'📚',q:[
+  ['En quelle année la France a-t-elle gagné sa première Coupe du monde de football ?','1998',1,['1994','2002','2006']],
+  ['Quelle est la capitale de l’Australie ?','Canberra',1,['Sydney','Melbourne','Perth']],
+  ['Qui a peint la Joconde ?','Léonard de Vinci',1,['Michel-Ange','Raphaël','Botticelli']]]},
+ {t:'Ninjago',i:'🥷',q:[
+  ['Quelle est la couleur du ninja Kai ?','Rouge',1,['Bleu','Noir','Blanc']],
+  ['Comment s’appelle le père de Lloyd ?','Garmadon',1,['Zane','Sensei Wu','Cole']],
+  ['Quel est le nom du maître des ninjas ?','Sensei Wu',1,['Garmadon','Zane','Jay']],
+  ['✏️ Question sur Lloyd, le ninja préféré de Doryan','À écrire']]},
+ {t:'Spéciale Doryan',i:'🏆',x:2,q:[
+  ['✏️ En quelle année est né Doryan ?','À remplir'],
+  ['✏️ Photo d’enfance : qui est-ce ?','Doryan !'],
+  ['✏️ Quel est son plat préféré ?','À remplir']]}
+];
+
+/* ===== LOGIQUE ===== */
+const $=document.getElementById('app');
+let S={go:false};
+const cur=()=>{const R=ROUNDS[S.r],q=R.q[S.k];return{R,q,pts:(q[2]||1)*(R.x||1)*500}};
+function start(n){S={go:true,n,sc:Array(n).fill(0),names:Array(n).fill(''),draft:Array.from({length:n},()=>['','','']),r:0,k:0,b:null,rev:false,out:[],intro:true,setup:true};draw()}
+const L=i=>(S.names[i]||'').split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);
+const grab=()=>{S.draft=S.draft.map((d,i)=>d.map((_,j)=>document.getElementById('nm'+i+'_'+j).value))};
+const more=i=>{grab();if(S.draft[i].length<10)S.draft[i].push('');draw();document.getElementById('nm'+i+'_'+(S.draft[i].length-1)).focus()};
+const less=i=>{grab();if(S.draft[i].length>3)S.draft[i].pop();draw()};
+const setNames=()=>{grab();S.names=S.draft.map(d=>d.map(s=>s.replace(/,/g,' ').trim()).filter(Boolean).join(','));S.setup=false;draw()};
+const buzz=i=>{if(S.b!==null||S.rev||S.out.includes(i))return;S.b=i;draw()};
+const ok=()=>{S.sc[S.b]+=cur().pts;S.rev=true;S.b=null;draw()};
+const ko=()=>{S.out.push(S.b);S.b=null;draw()};
+const reveal=()=>{S.rev=true;S.b=null;draw()};
+const adj=(i,d)=>{S.sc[i]+=d;draw()};
+function mk(){const q=cur().q;
+ if(q[3]===null){S.opts=null;return}
+ const o=q[3]?[q[1],...q[3]]:['Choix à écrire','Choix à écrire','Choix à écrire','Choix à écrire'];
+ if(q[3])for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ S.opts=o}
+const begin=()=>{S.intro=false;mk();draw()};
+function next(){S.k++;S.rev=false;S.b=null;S.out=[];
+ if(S.k>=ROUNDS[S.r].q.length){S.r++;S.k=0;S.intro=true}else mk();draw()}
+document.addEventListener('keydown',e=>{
+ if(S.go&&!S.setup&&!S.intro&&S.r<ROUNDS.length&&/^[1-6]$/.test(e.key)&&+e.key<=S.n)buzz(+e.key-1)});
+
+const bar=()=>`<div class="teams">${S.sc.map((s,i)=>{const T=TEAMS[i];
+ return`<div class="tm" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b><small class="nm">${L(i).join(', ')}</small><span class="sc">${s.toLocaleString('fr-FR')}</span>
+ <button onclick="adj(${i},-500)" aria-label="Retirer 500 points à ${T.n}">−</button><button onclick="adj(${i},500)" aria-label="Ajouter 500 points à ${T.n}">+</button></div>`}).join('')}</div>`;
+
+const trow=()=>`<div class="row">${S.sc.map((s,i)=>`<button class="bz${S.b===i?' on':S.out.includes(i)?' out':(S.b!==null||S.rev)?' off':''}" style="background:${TEAMS[i].c};color:${TEAMS[i].t}" onclick="buzz(${i})">${i+1} · ${TEAMS[i].n}<small>${s.toLocaleString('fr-FR')} pts</small></button>`).join('')}</div>`;
+function draw(){
+ if(!S.go){
+  $.innerHTML=`<div class="center"><h1 class="big">Quiz des 18 ans de Doryan</h1>
+  <p style="font-size:1.2rem;color:var(--mut)">9 manches, des buzzers, du rythme. Combien d’équipes ce soir ?</p>
+  <div class="row pick">${[2,3,4,5,6].map(n=>`<button onclick="start(${n})">${n}</button>`).join('')}</div>
+  <p style="color:var(--mut)">Équipes : Feu, Foudre, Terre, Glace, Eau, Énergie</p></div>`;return}
+ if(S.setup){
+  $.innerHTML=`<div class="center"><h2 class="big">Qui joue dans quelle équipe ?</h2>
+  <p style="color:var(--mut)">Un prénom par ligne, de 3 à 10 par équipe (boutons + et −).</p>
+  <div class="comp">${S.names.map((v,i)=>{const T=TEAMS[i];return`<div class="tm" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b>${S.draft[i].map((val,j)=>`<label class="dash"><span>–</span><input id="nm${i}_${j}" maxlength="20" autocomplete="off" aria-label="Prénom ${j+1} de l’équipe ${T.n}" value="${val.replace(/"/g,'&quot;')}"></label>`).join('')}<div class="pm"><button type="button" onclick="less(${i})" ${S.draft[i].length<=3?'disabled':''} aria-label="Retirer une case à l’équipe ${T.n}">−</button><button type="button" onclick="more(${i})" ${S.draft[i].length>=10?'disabled':''} aria-label="Ajouter une case à l’équipe ${T.n}">+</button></div></div>`}).join('')}</div>
+  <div class="row"><button class="main" onclick="setNames()">Valider les équipes</button></div></div>`;return}
+ if(S.r>=ROUNDS.length){
+  const o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
+  $.innerHTML=`<div class="center"><h2 class="big">🏆 Équipe ${TEAMS[o[0][1]].n} : Maître du Spinjitzu !</h2>
+  ${o.map(([s,i],j)=>`<div class="rank">${j+1}. ${TEAMS[i].n} — ${s.toLocaleString('fr-FR')} pts<br><small style="font-size:.9rem;color:var(--mut)">${L(i).join(', ')}</small></div>`).join('')}
+  <div class="row"><button class="main" onclick="S={go:false};draw()">Nouvelle partie</button></div></div>`;return}
+ const{R,q,pts}=cur();
+ if(S.intro){
+  $.innerHTML=`<div class="center"><p class="top" style="justify-content:center">Manche ${S.r+1} sur ${ROUNDS.length}</p>
+  <h2 class="big">${R.i} ${R.t}</h2>${R.x?'<p class="a">Points doublés !</p>':''}
+  <div class="row"><button class="main" onclick="begin()">C’est parti</button></div></div>${S.r>0?'<p class="top" style="justify-content:center">Scores après la manche '+S.r+'</p>':''}${bar()}`;return}
+ const b=S.b,T=b!==null?TEAMS[b]:null;
+ $.innerHTML=`<div class="top"><span><b>Manche ${S.r+1}/${ROUNDS.length}</b> ${R.i} ${R.t}</span>
+  <span>Question ${S.k+1}/${R.q.length} · ${pts} point${pts>1?'s':''}</span></div>
+ <div class="card"><div class="q">${q[0]}</div>${S.rev?`<div class="a">✅ ${q[1]}</div>`:''}</div>
+ ${S.opts?`<div class="opts">${S.opts.map((o,i)=>`<div class="opt o${i}${S.rev&&q[3]&&o===q[1]?' win':''}${S.rev&&q[3]&&o!==q[1]?' lose':''}"><b>${'ABCD'[i]}</b> ${o}</div>`).join('')}</div>`:''}
+ ${trow()}
+ ${b!==null?`<div class="banner" style="background:${T.c};color:${T.t}">🔔 Équipe ${T.n} a buzzé !<br><small>${L(b).join(', ')}</small></div>
+  <div class="row"><button class="good" onclick="ok()">✔ Bonne réponse</button><button class="bad" onclick="ko()">✖ Mauvaise réponse</button></div>`
+ :S.rev?`<div class="row"><button class="main" onclick="next()">Question suivante ▶</button></div>`
+ :`<div class="row"><button onclick="reveal()">Révéler la réponse</button></div>`}`;
+}
+draw();
+</script>
+</body>
+</html>
