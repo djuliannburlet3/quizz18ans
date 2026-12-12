@@ -36,7 +36,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .pick .on{background:var(--gold);color:#1a1630}
 .rank{font-size:1.6rem;margin:8px 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.opt{padding:16px 18px;border-radius:14px;font-size:clamp(1.1rem,2.6vw,1.7rem);font-weight:700;display:flex;gap:12px;align-items:center}.opt b{font-weight:700;font-size:1.3em;min-width:1.4em}.o0{background:#c8443d}.o1{background:#2a6fd6}.o2{background:#d9a21b;color:#1a1630}.o3{background:#2e9e5b}.win{outline:5px solid #fff;transform:scale(1.02)}.lose{opacity:.3}@media (max-width:560px){.opts{grid-template-columns:1fr}}
-.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.dash{display:flex;align-items:center;gap:6px;margin-top:6px;text-align:left}.dash span{font-weight:700}.pm{margin-top:8px}.dash input{flex:1;min-width:0;border-radius:8px;border:0;padding:6px 8px;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.nm{display:block;font-size:.85rem;opacity:.9;margin:2px 0 4px}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.dash{display:flex;align-items:center;gap:6px;margin-top:6px;text-align:left}.dash span{font-weight:700}.pm{margin-top:8px}.hint{color:var(--mut);font-size:1rem}.tm.sel{outline:4px solid #fff}.dash input{flex:1;min-width:0;border-radius:8px;border:0;padding:6px 8px;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.nm{display:block;font-size:.85rem;opacity:.9;margin:2px 0 4px}
 @media (prefers-reduced-motion:no-preference){.banner{animation:pop .25s}@keyframes pop{from{transform:scale(.9)}}}
 </style>
 </head>
@@ -49,44 +49,107 @@ const TEAMS=[
  {n:'Feu',c:'#e5392f',t:'#fff'},{n:'Foudre',c:'#1f7ae0',t:'#fff'},
  {n:'Terre',c:'#3b4552',t:'#fff'},{n:'Glace',c:'#dff1ff',t:'#10233a'},
  {n:'Eau',c:'#0aa5c2',t:'#fff'},{n:'Énergie',c:'#3fa34d',t:'#fff'}];
+const Q=(t,a,...w)=>[t,a,1,w];
 const ROUNDS=[
  {t:'Blind test',i:'🎵',q:[
   ['✏️ Lance un extrait de Soprano : quel est le titre ?','À choisir avant la soirée'],
   ['De quel groupe marseillais Soprano a-t-il fait partie ?','Psy 4 de la Rime',1,['IAM','Fonky Family','Massilia Sound System']],
-  ['✏️ Lance un tube des années 2010 : titre et artiste ?','À choisir avant la soirée']]},
+  ['✏️ Lance un tube des années 2010 : titre et artiste ?','À choisir avant la soirée'],
+  Q('Soprano vient de quelle ville ?','Marseille','Lyon','Paris','Toulouse'),
+  Q('Qui a chanté « Happy » en 2013 ?','Pharrell Williams','Bruno Mars','Justin Timberlake','Ed Sheeran'),
+  Q('« Gangnam Style » est un tube venu de quel pays ?','Corée du Sud','Japon','Chine','Thaïlande'),
+  Q('Qui chante « Shape of You » ?','Ed Sheeran','Sam Smith','Shawn Mendes','Justin Bieber'),
+  Q('Qui chante « Rolling in the Deep » ?','Adele','Rihanna','Lady Gaga','Beyoncé'),
+  Q('Quel groupe a chanté « Get Lucky » avec Pharrell ?','Daft Punk','Justice','Air','Phoenix'),
+  Q('Qui a chanté « Despacito » avec Daddy Yankee ?','Luis Fonsi','Enrique Iglesias','Maluma','J Balvin')]},
  {t:'Cinéma',i:'🎬',q:[
   ['Qui joue François Pignon dans « Le Dîner de cons » ?','Jacques Villeret',1,['Thierry Lhermitte','Christian Clavier','Michel Blanc']],
   ['Quel acteur joue « le Claude » dans « La Soupe aux choux » ?','Louis de Funès',1,['Bourvil','Jean Carmet','Coluche']],
-  ['Jackie Chan est originaire de quelle ville ?','Hong Kong',1,['Pékin','Shanghai','Taipei']]]},
+  ['Jackie Chan est originaire de quelle ville ?','Hong Kong',1,['Pékin','Shanghai','Taipei']],
+  Q('Qui réalise « Le Dîner de cons » ?','Francis Veber','Gérard Oury','Claude Zidi','Jean Girault'),
+  Q('Quel acteur joue Pierre Brochant dans « Le Dîner de cons » ?','Thierry Lhermitte','Jacques Villeret','Daniel Prévost','Christian Clavier'),
+  Q('Dans « La Soupe aux choux », qui joue « le Francis » ?','Jean Carmet','Louis de Funès','Bourvil','Jacques Villeret'),
+  Q('Qui réalise « La Soupe aux choux » ?','Jean Girault','Francis Veber','Claude Zidi','Gérard Oury'),
+  Q('Quel acteur joue avec Jackie Chan dans « Rush Hour » ?','Chris Tucker','Eddie Murphy','Will Smith','Owen Wilson'),
+  Q('Quel personnage Jackie Chan double-t-il dans « Kung Fu Panda » ?','Maître Singe','Maître Tigresse','Maître Grue','Maître Mante'),
+  Q('Qui joue le Joker dans « The Dark Knight » ?','Heath Ledger','Joaquin Phoenix','Jack Nicholson','Jared Leto')]},
  {t:'Séries',i:'📺',q:[
   ['Quel yo-kai est un chat roux dans Yo-kai Watch ?','Jibanyan',1,['Whisper','Komasan','Usapyon']],
   ['Comment s’appelle le yo-kai majordome qui accompagne Nathan ?','Whisper',1,['Jibanyan','Komasan','Noko']],
-  ['✏️ Question famille sur une série que Doryan regardait petit','À écrire']]},
+  ['✏️ Question famille sur une série que Doryan regardait petit','À écrire'],
+  Q('Comment s’appelle le héros de Yo-kai Watch en français ?','Nathan','Thomas','Kévin','Alexis'),
+  Q('Quel yo-kai est un lion-chien venu de la campagne ?','Komasan','Jibanyan','Whisper','Noko'),
+  Q('Comment s’appelle le héros de « Dragon Ball » ?','Sangoku','Végéta','Krilin','Piccolo'),
+  Q('Quel est le rêve de Naruto ?','Devenir Hokage','Devenir roi des pirates','Devenir Maître Pokémon','Devenir chasseur de démons'),
+  Q('Dans « Stranger Things », comment s’appelle la jeune fille aux pouvoirs ?','Onze','Max','Nancy','Joyce'),
+  Q('Quel est le premier jeu de « Squid Game » ?','Un, deux, trois, soleil','Les billes','Le tir à la corde','Le dalgona'),
+  Q('Comment s’appelle le père dans « Les Simpson » ?','Homer','Ned','Moe','Bart')]},
  {t:'Jeux vidéo',i:'🎮',q:[
   ['Sur quelle console Nintendo sont sortis les premiers jeux Yo-kai Watch ?','La 3DS',1,['La Switch','La Wii U','La Game Boy Advance']],
   ['Quel objet permet de voir les yo-kai ?','La montre Yo-kai',1,['Un médaillon','Un parapluie','Un chapeau magique']],
-  ['✏️ Quel est le yo-kai préféré de Doryan ?','À demander à Doryan']]},
+  ['✏️ Quel est le yo-kai préféré de Doryan ?','À demander à Doryan'],
+  Q('Quel plombier est la mascotte de Nintendo ?','Mario','Sonic','Link','Kirby'),
+  Q('Dans Minecraft, quelle créature explose près des joueurs ?','Le creeper','L’enderman','Le zombie','Le squelette'),
+  Q('Quel studio a créé Yo-kai Watch ?','Level-5','Game Freak','Capcom','Square Enix'),
+  Q('Quel jeu de course met en scène des carapaces et des bananes ?','Mario Kart','Gran Turismo','Need for Speed','Forza'),
+  Q('Quel hérisson bleu est la mascotte de Sega ?','Sonic','Mario','Crash Bandicoot','Spyro'),
+  Q('Dans Among Us, comment appelle-t-on les saboteurs ?','Les imposteurs','Les fantômes','Les espions','Les intrus'),
+  Q('Quel est le Pokémon de type feu de départ de la première génération ?','Salamèche','Carapuce','Bulbizarre','Pikachu')]},
  {t:'Taekwonkido',i:'🥋',q:[
   ['Que signifie « dojang » ?','La salle d’entraînement',1,['La ceinture','Le maître','Le tatami']],
   ['Dans « taekwondo », que veut dire « do » ?','La voie',1,['Le pied','Le poing','Le combat']],
-  ['Défi du prof : un joueur par équipe enchaîne 5 coups de pied dans la cible','Le prof désigne la meilleure équipe',3,null]]},
+  ['Défi du prof : un joueur par équipe enchaîne 5 coups de pied dans la cible','Le prof désigne la meilleure équipe',3,null],
+  Q('Que signifie « tae » dans taekwondo ?','Le pied','Le poing','La voie','Le cri'),
+  Q('Que signifie « kwon » dans taekwondo ?','Le poing','Le pied','La voie','Le sabre'),
+  Q('De quel pays vient le taekwondo ?','La Corée','Le Japon','La Chine','La Thaïlande'),
+  Q('Comment s’appelle la tenue d’entraînement ?','Le dobok','Le judogi','Le hanbok','Le hakama'),
+  Q('Comment s’appelle le cri poussé pendant un coup ?','Le kihap','L’osu','L’ippon','Le hajime'),
+  Q('Comment dit-on « un, deux, trois » en coréen ?','Hana, dul, set','Ichi, ni, san','Yi, er, san','Un, dos, tres'),
+  Q('Comment s’appelle le coup de pied de face ?','Ap chagi','Yeop chagi','Dollyo chagi','Dwit chagi')]},
  {t:'People & années 2010',i:'⭐',q:[
   ['Qui chante « Papaoutai » ?','Stromae',1,['Soprano','Orelsan','Maître Gims']],
   ['Qui chante « Dernière danse » ?','Indila',1,['Louane','Zaz','Shy’m']],
-  ['✏️ Question famille : à toi d’écrire !','—']]},
+  ['✏️ Question famille : à toi d’écrire !','—'],
+  Q('Qui a chanté « Bad Romance » ?','Lady Gaga','Rihanna','Katy Perry','Beyoncé'),
+  Q('Qui a remporté le Ballon d’or 2018 ?','Luka Modrić','Cristiano Ronaldo','Lionel Messi','Kylian Mbappé'),
+  Q('Qui est le chanteur du groupe Coldplay ?','Chris Martin','Bono','Chris Brown','Adam Levine'),
+  Q('Qui présente « The Voice » en France ?','Nikos Aliagas','Cyril Hanouna','Jean-Luc Reichmann','Camille Combal'),
+  Q('Qui chante « Single Ladies » ?','Beyoncé','Rihanna','Shakira','Adele'),
+  Q('Qui a créé Facebook ?','Mark Zuckerberg','Elon Musk','Jeff Bezos','Bill Gates'),
+  Q('Quel groupe de K-pop a chanté « Dynamite » ?','BTS','Blackpink','Twice','Exo')]},
  {t:'Histoire & culture',i:'📚',q:[
   ['En quelle année la France a-t-elle gagné sa première Coupe du monde de football ?','1998',1,['1994','2002','2006']],
   ['Quelle est la capitale de l’Australie ?','Canberra',1,['Sydney','Melbourne','Perth']],
-  ['Qui a peint la Joconde ?','Léonard de Vinci',1,['Michel-Ange','Raphaël','Botticelli']]]},
+  ['Qui a peint la Joconde ?','Léonard de Vinci',1,['Michel-Ange','Raphaël','Botticelli']],
+  Q('En quelle année a eu lieu la Révolution française ?','1789','1815','1848','1804'),
+  Q('Quel est le plus grand océan du monde ?','Le Pacifique','L’Atlantique','L’océan Indien','L’Arctique'),
+  Q('Combien y a-t-il de planètes dans le système solaire ?','8','9','7','10'),
+  Q('Quel est le plus long fleuve de France ?','La Loire','La Seine','Le Rhône','La Garonne'),
+  Q('Qui a atteint l’Amérique en 1492 ?','Christophe Colomb','Magellan','Vasco de Gama','Marco Polo'),
+  Q('Quelle est la capitale du Japon ?','Tokyo','Kyoto','Osaka','Séoul'),
+  Q('Quel animal est l’emblème des équipes de France de football ?','Le coq','Le lion','L’aigle','Le loup')]},
  {t:'Ninjago',i:'🥷',q:[
   ['Quelle est la couleur du ninja Kai ?','Rouge',1,['Bleu','Noir','Blanc']],
   ['Comment s’appelle le père de Lloyd ?','Garmadon',1,['Zane','Sensei Wu','Cole']],
   ['Quel est le nom du maître des ninjas ?','Sensei Wu',1,['Garmadon','Zane','Jay']],
-  ['✏️ Question sur Lloyd, le ninja préféré de Doryan','À écrire']]},
+  ['✏️ Question sur Lloyd, le ninja préféré de Doryan','À écrire'],
+  Q('Quel est l’élément de Jay ?','La foudre','Le feu','La glace','La terre'),
+  Q('Quel est l’élément de Cole ?','La terre','L’eau','La foudre','La glace'),
+  Q('Comment s’appelle la sœur de Kai ?','Nya','Skylor','Misako','P.I.X.A.L.'),
+  Q('De quelle couleur est le ninja Lloyd ?','Vert','Rouge','Bleu','Noir'),
+  Q('Comment s’appelle la technique de rotation des ninjas ?','Spinjitzu','Ninjutsu','Tornadojitzu','Karatejitzu'),
+  Q('Quel ninja est un robot (nindroid) ?','Zane','Jay','Cole','Kai')]},
  {t:'Spéciale Doryan',i:'🏆',x:2,q:[
   ['✏️ En quelle année est né Doryan ?','À remplir'],
   ['✏️ Photo d’enfance : qui est-ce ?','Doryan !'],
-  ['✏️ Quel est son plat préféré ?','À remplir']]}
+  ['✏️ Quel est son plat préféré ?','À remplir'],
+  ['✏️ Quel est son film préféré ?','À remplir'],
+  ['✏️ Son plus beau souvenir en famille ?','À remplir'],
+  ['✏️ Quel a été son premier mot ?','À remplir'],
+  ['✏️ Sa plus grosse bêtise d’enfant ?','À remplir'],
+  ['✏️ Où rêve-t-il de voyager ?','À remplir'],
+  ['✏️ Son meilleur souvenir de taekwonkido ?','À remplir'],
+  ['✏️ Question surprise de la famille','À remplir']]}
 ];
 
 /* ===== LOGIQUE ===== */
@@ -109,17 +172,34 @@ function mk(){const q=cur().q;
  const o=q[3]?[q[1],...q[3]]:['Choix à écrire','Choix à écrire','Choix à écrire','Choix à écrire'];
  if(q[3])for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
  S.opts=o}
-const begin=()=>{S.intro=false;mk();draw()};
+const begin=()=>{S.intro=false;S.sel=null;mk();draw()};
 function next(){S.k++;S.rev=false;S.b=null;S.out=[];
  if(S.k>=ROUNDS[S.r].q.length){S.r++;S.k=0;S.intro=true}else mk();draw()}
+const dg=e=>{const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code);return m?+m[1]:-1};
 document.addEventListener('keydown',e=>{
- if(S.go&&!S.setup&&!S.intro&&S.r<ROUNDS.length&&/^[1-6]$/.test(e.key)&&+e.key<=S.n)buzz(+e.key-1)});
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toLowerCase(),n=dg(e);
+ if(!S.go){if(n>=2&&n<=6)start(n);return}
+ if(S.setup){if(k==='enter'&&e.target.tagName==='INPUT'){e.preventDefault();const a=[...document.querySelectorAll('.dash input')],x=a[a.indexOf(e.target)+1];x?x.focus():setNames()}return}
+ if(S.r>=ROUNDS.length){if(k==='n'){S={go:false};draw()}return}
+ const t=n>=1&&n<=S.n?n-1:-1;
+ if(S.intro){
+  if(t>=0){S.sel=t;draw()}
+  else if(S.sel!=null&&(k==='arrowup'||k==='+'||e.code==='NumpadAdd')){e.preventDefault();adj(S.sel,500)}
+  else if(S.sel!=null&&(k==='arrowdown'||e.code==='NumpadSubtract')){e.preventDefault();adj(S.sel,-500)}
+  else if(k==='c')begin();
+  return}
+ if(t>=0)buzz(t);
+ else if(S.b!==null){if(k==='v')ok();else if(k==='f')ko()}
+ else if(S.rev){if(k==='q')next()}
+ else if(k===' '){e.preventDefault();reveal()}
+});
 
 const bar=()=>`<div class="teams">${S.sc.map((s,i)=>{const T=TEAMS[i];
- return`<div class="tm" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b><small class="nm">${L(i).join(', ')}</small><span class="sc">${s.toLocaleString('fr-FR')}</span>
+ return`<div class="tm${S.sel===i?' sel':''}" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b><small class="nm">${L(i).join(', ')}</small><span class="sc">${s.toLocaleString('fr-FR')}</span>
  <button onclick="adj(${i},-500)" aria-label="Retirer 500 points à ${T.n}">−</button><button onclick="adj(${i},500)" aria-label="Ajouter 500 points à ${T.n}">+</button></div>`}).join('')}</div>`;
 
-const trow=()=>`<div class="row">${S.sc.map((s,i)=>`<button class="bz${S.b===i?' on':S.out.includes(i)?' out':(S.b!==null||S.rev)?' off':''}" style="background:${TEAMS[i].c};color:${TEAMS[i].t}" onclick="buzz(${i})">${i+1} · ${TEAMS[i].n}<small>${s.toLocaleString('fr-FR')} pts</small></button>`).join('')}</div>`;
+const trow=()=>`<div class="row">${S.sc.map((s,i)=>`<button class="bz${S.b===i?' on':S.out.includes(i)?' out':(S.b!==null||S.rev)?' off':''}" style="background:${TEAMS[i].c};color:${TEAMS[i].t}" onclick="buzz(${i})">${TEAMS[i].n}<small>${s.toLocaleString('fr-FR')} pts</small></button>`).join('')}</div>`;
 function draw(){
  if(!S.go){
   $.innerHTML=`<div class="center"><h1 class="big">Quiz des 18 ans de Doryan</h1>
@@ -128,9 +208,9 @@ function draw(){
   <p style="color:var(--mut)">Équipes : Feu, Foudre, Terre, Glace, Eau, Énergie</p></div>`;return}
  if(S.setup){
   $.innerHTML=`<div class="center"><h2 class="big">Qui joue dans quelle équipe ?</h2>
-  <p style="color:var(--mut)">Un prénom par ligne, de 3 à 10 par équipe (boutons + et −).</p>
+  <p style="color:var(--mut)">Un prénom par ligne, de 3 à 10 par équipe.</p>
   <div class="comp">${S.names.map((v,i)=>{const T=TEAMS[i];return`<div class="tm" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b>${S.draft[i].map((val,j)=>`<label class="dash"><span>–</span><input id="nm${i}_${j}" maxlength="20" autocomplete="off" aria-label="Prénom ${j+1} de l’équipe ${T.n}" value="${val.replace(/"/g,'&quot;')}"></label>`).join('')}<div class="pm"><button type="button" onclick="less(${i})" ${S.draft[i].length<=3?'disabled':''} aria-label="Retirer une case à l’équipe ${T.n}">−</button><button type="button" onclick="more(${i})" ${S.draft[i].length>=10?'disabled':''} aria-label="Ajouter une case à l’équipe ${T.n}">+</button></div></div>`}).join('')}</div>
-  <div class="row"><button class="main" onclick="setNames()">Valider les équipes</button></div></div>`;return}
+  <div class="row"><button class="main" onclick="setNames()">Valider les équipes</button></div></div>`;document.getElementById('nm0_0').focus();return}
  if(S.r>=ROUNDS.length){
   const o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);
   $.innerHTML=`<div class="center"><h2 class="big">🏆 Équipe ${TEAMS[o[0][1]].n} : Maître du Spinjitzu !</h2>
