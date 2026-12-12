@@ -36,7 +36,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .pick .on{background:var(--gold);color:#1a1630}
 .rank{font-size:1.6rem;margin:8px 0}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.opt{padding:16px 18px;border-radius:14px;font-size:clamp(1.1rem,2.6vw,1.7rem);font-weight:700;display:flex;gap:12px;align-items:center}.opt b{font-weight:700;font-size:1.3em;min-width:1.4em}.o0{background:#c8443d}.o1{background:#2a6fd6}.o2{background:#d9a21b;color:#1a1630}.o3{background:#2e9e5b}.win{outline:5px solid #fff;transform:scale(1.02)}.lose{opacity:.3}@media (max-width:560px){.opts{grid-template-columns:1fr}}
-.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.dash{display:flex;align-items:center;gap:6px;margin-top:6px;text-align:left}.dash span{font-weight:700}.pm{margin-top:8px}.hint{color:var(--mut);font-size:1rem}.tm.sel{outline:4px solid #fff}.dash input{flex:1;min-width:0;border-radius:8px;border:0;padding:6px 8px;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.nm{display:block;font-size:.85rem;opacity:.9;margin:2px 0 4px}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:16px 0}.dash{display:flex;align-items:center;gap:6px;margin-top:6px;text-align:left}.dash span{font-weight:700}.pm{margin-top:8px}.hint{color:var(--mut);font-size:1rem}.tm.sel{outline:4px solid #fff}.cfg{max-width:640px;margin:0 auto;display:grid;gap:10px;padding:8px 0}.cfg h2{text-align:center}.cfg label{display:grid;gap:4px;font-size:1.05rem}.cfg label.ck{display:flex;align-items:center;gap:10px}.cfg input[type=checkbox]{width:22px;height:22px}.cfg input:not([type]),.cfg select{padding:8px;border-radius:8px;border:0;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.quip{font-size:clamp(1.2rem,2.6vw,1.8rem);font-weight:600;color:var(--gold);text-align:center;max-width:900px;margin:8px auto 4px}.dash input{flex:1;min-width:0;border-radius:8px;border:0;padding:6px 8px;font:inherit;background:rgba(255,255,255,.92);color:#10233a}.nm{display:block;font-size:.85rem;opacity:.9;margin:2px 0 4px}
 @media (prefers-reduced-motion:no-preference){.banner{animation:pop .25s}@keyframes pop{from{transform:scale(.9)}}}
 </style>
 </head>
@@ -87,7 +87,7 @@ const ROUNDS=[
  {t:'Jeux vidéo',i:'🎮',q:[
   ['Sur quelle console Nintendo sont sortis les premiers jeux Yo-kai Watch ?','La 3DS',1,['La Switch','La Wii U','La Game Boy Advance']],
   ['Quel objet permet de voir les yo-kai ?','La montre Yo-kai',1,['Un médaillon','Un parapluie','Un chapeau magique']],
-  ['✏️ Quel est le yo-kai préféré de Doryan ?','À demander à Doryan'],
+  ['✏️ Quel est son jeu vidéo préféré ?','À remplir'],
   Q('Quel plombier est la mascotte de Nintendo ?','Mario','Sonic','Link','Kirby'),
   Q('Dans Minecraft, quelle créature explose près des joueurs ?','Le creeper','L’enderman','Le zombie','Le squelette'),
   Q('Quel studio a créé Yo-kai Watch ?','Level-5','Game Freak','Capcom','Square Enix'),
@@ -140,13 +140,13 @@ const ROUNDS=[
   Q('Comment s’appelle la technique de rotation des ninjas ?','Spinjitzu','Ninjutsu','Tornadojitzu','Karatejitzu'),
   Q('Quel ninja est un robot (nindroid) ?','Zane','Jay','Cole','Kai')]},
  {t:'Spéciale Doryan',i:'🏆',x:2,q:[
-  ['✏️ En quelle année est né Doryan ?','À remplir'],
-  ['✏️ Photo d’enfance : qui est-ce ?','Doryan !'],
-  ['✏️ Quel est son plat préféré ?','À remplir'],
+  Q('En quelle année est né Doryan ?','2008','2007','2009','2006'),
+  Q('Avec qui Doryan a-t-il échangé son sac au début de la première au lycée ?','Hugo','Lucas','Thomas','Enzo'),
+  Q('Quel est le yo-kai préféré de Doryan ?','Hovernyan','Jibanyan','Komasan','Usapyon'),
   ['✏️ Quel est son film préféré ?','À remplir'],
   ['✏️ Son plus beau souvenir en famille ?','À remplir'],
   ['✏️ Quel a été son premier mot ?','À remplir'],
-  ['✏️ Sa plus grosse bêtise d’enfant ?','À remplir'],
+  Q('Quelle est la plus grosse bêtise d’enfant de Doryan ?','Rien, c’est un enfant parfait 😎','Il a dessiné sur les murs du salon','Il a mangé tout le Nutella','Il a caché les clés de la voiture'),
   ['✏️ Où rêve-t-il de voyager ?','À remplir'],
   ['✏️ Son meilleur souvenir de taekwonkido ?','À remplir'],
   ['✏️ Question surprise de la famille','À remplir']]}
@@ -154,6 +154,25 @@ const ROUNDS=[
 
 /* ===== LOGIQUE ===== */
 const $=document.getElementById('app');
+let V;try{V=JSON.parse(localStorage.getItem('vs'))}catch(e){}
+V=Object.assign({on:true,voice:'',voice2:'',rate:0.95,pitch:1,f:{q:1,o:1,b:1,r:1,a:1,m:1,i:1,w:1},wel:'Bienvenue dans le grand quiz des 18 ans de Doryan !',itp:'Manche {n} : {t}.'},V||{});
+const store=()=>{try{localStorage.setItem('vs',JSON.stringify(V))}catch(e){}};
+const TTS=window.speechSynthesis;
+function say(t,a){if(!V.on||!TTS||!t)return;TTS.cancel();
+ const u=new SpeechSynthesisUtterance(t.replace(/&/g,' et ').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,'').trim());
+ const nm=a&&V.voice2?V.voice2:V.voice,v=TTS.getVoices().find(x=>x.name===nm);u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=V.rate;u.pitch=V.pitch;TTS.speak(u)}
+const sayQ=()=>{const q=cur().q;let t=V.f.q?q[0]:'';if(V.f.o&&S.opts&&q[3])t+=' '+S.opts.map((o,i)=>'ABCD'[i]+' : '+o+'.').join(' ');say(t.trim())};
+const sayR=p=>{const q=cur().q;say(((V.f.r?p:'')+(V.f.a&&q[3]!==undefined?' La réponse : '+q[1]+'.':'')).trim(),1)};
+const sayIntro=w=>{const R=ROUNDS[S.r],p=[];if(w&&V.f.w)p.push(V.wel);if(S.r>0&&V.f.m)p.push(quip());if(V.f.i){let t=V.itp.replace('{n}',S.r+1).replace('{t}',R.t);if(R.x)t+=' Les points sont doublés !';p.push(t)}say(p.join(' '),1)};
+const sayEnd=()=>{const o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]);if(V.f.i)say('Le quiz est terminé ! Félicitations à l’équipe '+TEAMS[o[0][1]].n+' !',1)};
+const readCfg=()=>{const g=i=>document.getElementById(i);V.on=g('v_on').checked;V.voice=g('v_voice').value;V.voice2=g('v_voice2').value;V.rate=+g('v_rate').value;V.pitch=+g('v_pitch').value;for(const k in V.f)V.f[k]=g('f_'+k).checked?1:0;V.wel=g('v_wel').value;V.itp=g('v_itp').value};
+const testVoice=a=>{readCfg();say(a?'Bonne réponse ! Bravo à l’équipe Feu, vous prenez la tête du classement !':'Première question : quel est le plus grand océan du monde ?',a)};
+const saveCfg=()=>{readCfg();store();S={go:false};draw()};
+function fillVoices(){const s=document.getElementById('v_voice');if(!s||!TTS)return;let vs=TTS.getVoices();const fr=vs.filter(v=>/^fr/i.test(v.lang));if(fr.length)vs=fr;
+ const o=cur=>vs.map(v=>`<option ${v.name===cur?'selected':''}>${v.name}</option>`).join('');
+ s.innerHTML=vs.length?o(V.voice):'<option value="">Aucune voix trouvée</option>';
+ const s2=document.getElementById('v_voice2');if(s2)s2.innerHTML='<option value="">Même voix que les questions</option>'+o(V.voice2)}
+if(TTS)TTS.onvoiceschanged=()=>{if(S.cfg)fillVoices()};
 let S={go:false};
 const cur=()=>{const R=ROUNDS[S.r],q=R.q[S.k];return{R,q,pts:(q[2]||1)*(R.x||1)*500}};
 function start(n){S={go:true,n,sc:Array(n).fill(0),names:Array(n).fill(''),draft:Array.from({length:n},()=>['','','']),r:0,k:0,b:null,rev:false,out:[],intro:true,setup:true};draw()}
@@ -161,26 +180,29 @@ const L=i=>(S.names[i]||'').split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);
 const grab=()=>{S.draft=S.draft.map((d,i)=>d.map((_,j)=>document.getElementById('nm'+i+'_'+j).value))};
 const more=i=>{grab();if(S.draft[i].length<10)S.draft[i].push('');draw();document.getElementById('nm'+i+'_'+(S.draft[i].length-1)).focus()};
 const less=i=>{grab();if(S.draft[i].length>3)S.draft[i].pop();draw()};
-const setNames=()=>{grab();S.names=S.draft.map(d=>d.map(s=>s.replace(/,/g,' ').trim()).filter(Boolean).join(','));S.setup=false;draw()};
-const buzz=i=>{if(S.b!==null||S.rev||S.out.includes(i))return;S.b=i;draw()};
-const ok=()=>{S.sc[S.b]+=cur().pts;S.rev=true;S.b=null;draw()};
-const ko=()=>{S.out.push(S.b);S.b=null;draw()};
-const reveal=()=>{S.rev=true;S.b=null;draw()};
+const setNames=()=>{grab();S.names=S.draft.map(d=>d.map(s=>s.replace(/,/g,' ').trim()).filter(Boolean).join(','));S.setup=false;draw();sayIntro(true)};
+const buzz=i=>{if(S.b!==null||S.rev||S.out.includes(i))return;S.b=i;draw();if(V.f.b)say('Équipe '+TEAMS[i].n+' !',1)};
+const ok=()=>{S.sc[S.b]+=cur().pts;S.rev=true;S.b=null;draw();sayR('Bonne réponse !')};
+const ko=()=>{S.out.push(S.b);S.b=null;draw();if(V.f.r)say('Mauvaise réponse !',1)};
+const reveal=()=>{S.rev=true;S.b=null;draw();sayR('Voici la réponse.')};
 const adj=(i,d)=>{S.sc[i]+=d;draw()};
 function mk(){const q=cur().q;
  if(q[3]===null){S.opts=null;return}
  const o=q[3]?[q[1],...q[3]]:['Choix à écrire','Choix à écrire','Choix à écrire','Choix à écrire'];
  if(q[3])for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
  S.opts=o}
-const begin=()=>{S.intro=false;S.sel=null;mk();draw()};
+const begin=()=>{S.intro=false;S.sel=null;mk();draw();sayQ()};
 function next(){S.k++;S.rev=false;S.b=null;S.out=[];
- if(S.k>=ROUNDS[S.r].q.length){S.r++;S.k=0;S.intro=true}else mk();draw()}
+ if(S.k>=ROUNDS[S.r].q.length){S.r++;S.k=0;S.intro=true}else mk();draw();S.r>=ROUNDS.length?sayEnd():S.intro?sayIntro():sayQ()}
 const dg=e=>{const m=/^(?:Digit|Numpad)([0-9])$/.exec(e.code);return m?+m[1]:-1};
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key.toLowerCase(),n=dg(e);
+ if(k==='escape'){TTS&&TTS.cancel();return}
+ if(S.cfg)return;
  if(!S.go){if(n>=2&&n<=6)start(n);return}
  if(S.setup){if(k==='enter'&&e.target.tagName==='INPUT'){e.preventDefault();const a=[...document.querySelectorAll('.dash input')],x=a[a.indexOf(e.target)+1];x?x.focus():setNames()}return}
+ if(k==='m'){V.on=!V.on;store();if(!V.on&&TTS)TTS.cancel();return}
  if(S.r>=ROUNDS.length){if(k==='n'){S={go:false};draw()}return}
  const t=n>=1&&n<=S.n?n-1:-1;
  if(S.intro){
@@ -199,13 +221,39 @@ const bar=()=>`<div class="teams">${S.sc.map((s,i)=>{const T=TEAMS[i];
  return`<div class="tm${S.sel===i?' sel':''}" style="--c:${T.c};--t:${T.t}"><b>${T.n}</b><small class="nm">${L(i).join(', ')}</small><span class="sc">${s.toLocaleString('fr-FR')}</span>
  <button onclick="adj(${i},-500)" aria-label="Retirer 500 points à ${T.n}">−</button><button onclick="adj(${i},500)" aria-label="Ajouter 500 points à ${T.n}">+</button></div>`}).join('')}</div>`;
 
+const quip=()=>{
+ const o=S.sc.map((s,i)=>[s,i]).sort((a,b)=>b[0]-a[0]),top=o[0][0],low=o[o.length-1][0],g=top-o[1][0],sp=top-low;
+ const lead=o.filter(x=>x[0]===top).map(x=>TEAMS[x[1]].n),L=lead.length>1?'Les équipes '+lead.join(' et '):'L’équipe '+lead[0];
+ const pick=a=>a[S.r%a.length];let m;
+ if(sp===0)m=pick(['Égalité parfaite entre toutes les équipes : personne n’a rien lâché, ou personne n’a rien trouvé !','Tout le monde à égalité… les ninjas se surveillent du coin de l’œil.']);
+ else if(g===0)m=pick([L+' sont au coude-à-coude en tête : ça sent la bagarre !','Égalité en tête ! Même le Sensei Wu n’arrive pas à les départager.']);
+ else if(g<=500)m=pick([L+' mène d’une seule question : une bonne réponse et tout bascule !','Ils se tiennent à un cheveu pour l’équipe '+lead[0]+'… personne n’ose respirer !']);
+ else if(g<=1500)m=pick([L+' prend un peu d’avance, mais rien n’est joué.','Petit écart pour l’équipe '+lead[0]+'… les autres, il est temps de sortir le Spinjitzu !']);
+ else if(g<=3000)m=pick([L+' file vers la victoire. Les autres, il faut se réveiller !','Belle avance pour l’équipe '+lead[0]+' : ça sent le champion.']);
+ else m=pick([L+' écrase la concurrence ! Les autres, vous avez bien lu les questions ?','Domination totale de l’équipe '+lead[0]+'… quelqu’un peut les arrêter ?']);
+ if(sp>=3000&&sp!==g){const d=o.filter(x=>x[0]===low).map(x=>TEAMS[x[1]].n);m+=' Courage '+(d.length>1?'aux équipes ':'à l’équipe ')+d.join(' et ')+' : le dernier peut encore devenir le premier !'}
+ if(S.r===ROUNDS.length-1)m+=' Et la dernière manche compte double : tout peut basculer !';
+ return m};
 const trow=()=>`<div class="row">${S.sc.map((s,i)=>`<button class="bz${S.b===i?' on':S.out.includes(i)?' out':(S.b!==null||S.rev)?' off':''}" style="background:${TEAMS[i].c};color:${TEAMS[i].t}" onclick="buzz(${i})">${TEAMS[i].n}<small>${s.toLocaleString('fr-FR')} pts</small></button>`).join('')}</div>`;
 function draw(){
+ if(S.cfg){
+  const F=[['q','Lire les questions'],['o','Lire les 4 réponses'],['b','Annoncer l’équipe qui buzze'],['r','Dire « bonne » ou « mauvaise réponse »'],['a','Lire la bonne réponse'],['m','Lire le message drôle des scores'],['i','Annoncer chaque manche'],['w','Dire la phrase de bienvenue']];
+  $.innerHTML=`<div class="cfg"><h2 class="big">🔊 Voix du présentateur</h2>
+  <label class="ck"><input type="checkbox" id="v_on" ${V.on?'checked':''}> Voix activée</label>
+  <label>Voix des questions <select id="v_voice"></select></label>
+  <label>Voix des annonces (buzz, résultats, scores) <select id="v_voice2"></select></label>
+  <label>Vitesse <input type="range" id="v_rate" min="0.7" max="1.4" step="0.05" value="${V.rate}"></label>
+  <label>Ton <input type="range" id="v_pitch" min="0.7" max="1.3" step="0.05" value="${V.pitch}"></label>
+  ${F.map(([k,t])=>`<label class="ck"><input type="checkbox" id="f_${k}" ${V.f[k]?'checked':''}> ${t}</label>`).join('')}
+  <label>Phrase de bienvenue <input id="v_wel" value="${V.wel.replace(/"/g,'&quot;')}"></label>
+  <label>Annonce de manche ({n} = numéro, {t} = titre) <input id="v_itp" value="${V.itp.replace(/"/g,'&quot;')}"></label>
+  <div class="row"><button onclick="testVoice()">Écouter la voix des questions</button><button onclick="testVoice(1)">Écouter la voix des annonces</button><button class="main" onclick="saveCfg()">Enregistrer</button><button onclick="S={go:false};draw()">Retour</button></div></div>`;
+  fillVoices();return}
  if(!S.go){
   $.innerHTML=`<div class="center"><h1 class="big">Quiz des 18 ans de Doryan</h1>
   <p style="font-size:1.2rem;color:var(--mut)">9 manches, des buzzers, du rythme. Combien d’équipes ce soir ?</p>
   <div class="row pick">${[2,3,4,5,6].map(n=>`<button onclick="start(${n})">${n}</button>`).join('')}</div>
-  <p style="color:var(--mut)">Équipes : Feu, Foudre, Terre, Glace, Eau, Énergie</p></div>`;return}
+  <p style="color:var(--mut)">Équipes : Feu, Foudre, Terre, Glace, Eau, Énergie</p><div class="row"><button onclick="S={go:false,cfg:true};draw()">🔊 Réglages de la voix</button></div></div>`;return}
  if(S.setup){
   $.innerHTML=`<div class="center"><h2 class="big">Qui joue dans quelle équipe ?</h2>
   <p style="color:var(--mut)">Un prénom par ligne, de 3 à 10 par équipe.</p>
@@ -220,7 +268,7 @@ function draw(){
  if(S.intro){
   $.innerHTML=`<div class="center"><p class="top" style="justify-content:center">Manche ${S.r+1} sur ${ROUNDS.length}</p>
   <h2 class="big">${R.i} ${R.t}</h2>${R.x?'<p class="a">Points doublés !</p>':''}
-  <div class="row"><button class="main" onclick="begin()">C’est parti</button></div></div>${S.r>0?'<p class="top" style="justify-content:center">Scores après la manche '+S.r+'</p>':''}${bar()}`;return}
+  <div class="row"><button class="main" onclick="begin()">C’est parti</button></div></div>${S.r>0?'<p class="top" style="justify-content:center">Scores après la manche '+S.r+'</p><p class="quip">'+quip()+'</p>':''}${bar()}`;return}
  const b=S.b,T=b!==null?TEAMS[b]:null;
  $.innerHTML=`<div class="top"><span><b>Manche ${S.r+1}/${ROUNDS.length}</b> ${R.i} ${R.t}</span>
   <span>Question ${S.k+1}/${R.q.length} · ${pts} point${pts>1?'s':''}</span></div>
